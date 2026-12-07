@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Exam 02</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE: a fair, calm, supervised exam on a phone; firm rules stated plainly.
+   IDEA: an exam booklet with an invigilator's clock on top and a scratch-pad that runs Python.
+   PICTURE: the quiz itself; the clock and the code pad are the large shapes.
+   COLOUR and TYPE: Python blue and yellow, green/red only for status; Red Hat Display/Text, JetBrains Mono for code.
+   LAYOUT: one 760px column, sticky clock bar, big touch targets, editor with key row for phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f7fb,#0e1522);--card:light-dark(#fff,#162033);--ink:light-dark(#14213a,#e7edf6);--mute:light-dark(#5b6b84,#9aabc4);
+--line:light-dark(#d9e1ec,#2a3954);--blue:light-dark(#306998,#5b9bd5);--deep:#1f4a70;--yellow:#ffd43b;--code:light-dark(#eef2f8,#0b1220);
+--ok:light-dark(#1f7a3a,#5fd38a);--okbg:light-dark(#e7f6ec,#123222);--bad:light-dark(#c0322b,#ff7b72);--badbg:light-dark(#fdecea,#3a1717);--warnbg:light-dark(#fff6d6,#33290a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior-y:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,.clock{font-family:"Red Hat Display",system-ui,sans-serif}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+.hero{background:var(--deep);color:#fff;padding:clamp(26px,5vw,48px) 0 30px}
+.hero h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.hero p{margin:0;color:#c9d7ea}.hero .by{font-size:14px;color:#9fb6d3;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3.5vw,26px);margin:18px 0}
+.rules{margin:0;padding-left:1.2em}.rules li{margin:6px 0}.rules b{color:var(--bad)}
+label.f{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input[type=text]{width:100%;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:16px "Red Hat Text",sans-serif;padding:0 14px}
+.agree{display:flex;gap:12px;align-items:flex-start;margin:18px 0 6px;font-size:15.5px}
+.agree input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--blue)}
+.btn{min-height:48px;border:0;border-radius:12px;padding:0 22px;font:700 16.5px "Red Hat Text",sans-serif;cursor:pointer;background:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn.y{background:var(--yellow);color:#1b2a44}.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.wide{width:100%;margin-top:16px;min-height:54px;font-size:18px}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.pystat{display:flex;gap:10px;align-items:center;font-size:14.5px;color:var(--mute);margin-top:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.busy{background:var(--yellow);animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.3}}
+.err{color:var(--bad);font-size:14.5px;margin:8px 0 0}
+/* quiz */
+.top{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:8px}
+.clock{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px;min-width:4.2ch}
+.clock.low{color:#ffb4ab}
+.tmeta{flex:1;font-size:13.5px;line-height:1.3;color:#c9d7ea}
+.tmeta b{color:#fff}
+.net{display:inline-flex;align-items:center;gap:6px}
+.banner{display:none;padding:10px 14px;font-size:14.5px;font-weight:500}
+.banner.on{display:block}.banner.off{background:var(--warnbg);color:var(--ink)}.banner.five{background:var(--badbg);color:var(--ink)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3.5vw,24px);margin:18px 0}
+.ih{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:6px}
+.badge{font:800 14px "Red Hat Display",sans-serif;background:var(--blue);color:#fff;border-radius:8px;padding:3px 10px}
+.badge.ex{background:#8a5a00;background:light-dark(#8a5a00,#b98a2a)}
+.pts{font-size:13.5px;color:var(--mute)}
+.item h2{font-size:21px;line-height:1.2;margin:6px 0 8px}
+.item p{margin:6px 0}
+code{font:14.5px "JetBrains Mono",monospace;background:var(--code);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre{margin:10px 0;background:var(--code);border-left:4px solid var(--blue);border-radius:8px;padding:10px 12px;overflow-x:auto;font:14.5px/1.55 "JetBrains Mono",monospace}
+pre code{background:none;padding:0}
+.tick{font-size:14px;font-weight:700;color:var(--blue);margin:10px 0 8px}
+.opt{display:flex;gap:12px;align-items:center;min-height:52px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;margin:8px 0;cursor:pointer}
+.opt input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--blue)}
+.opt .l{font-weight:800;flex:none;width:1.2em}
+.opt:has(input:checked){border-color:var(--blue);background:light-dark(#eef4fb,#1a2b45)}
+ol.tasks{padding-left:1.4em;margin:8px 0}ol.tasks li{margin:6px 0}
+.fmt{font-size:14.5px;color:var(--mute)}
+.keys{display:flex;gap:6px;overflow-x:auto;padding:8px 0 6px;scrollbar-width:thin}
+.keys button{flex:none;min-width:42px;min-height:42px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 17px "JetBrains Mono",monospace;cursor:pointer;touch-action:manipulation}
+.keys button.w{min-width:54px;font-size:14px}
+.ed{display:flex;border:1.5px solid var(--line);border-radius:12px;background:var(--code);overflow:hidden}
+.ed:focus-within{border-color:var(--blue)}
+.gut{flex:none;padding:10px 6px 10px 8px;text-align:right;color:var(--mute);font:14px/1.6 "JetBrains Mono",monospace;user-select:none;white-space:pre;border-right:1px solid var(--line);min-width:2.6em}
+.ed textarea{flex:1;border:0;background:transparent;color:var(--ink);font:16px/1.5 "JetBrains Mono",monospace;padding:10px;resize:none;overflow-x:auto;overflow-y:hidden;white-space:pre;min-height:260px;tab-size:4;outline:none}
+.gut{font-size:16px;line-height:1.5}
+.runrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.runrow .note{font-size:13.5px;color:var(--mute);flex:1 1 12em}
+.out{margin-top:10px;border-radius:10px;background:#0b1220;color:#d6e2f2;font:14.5px/1.5 "JetBrains Mono",monospace;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:3.2em}
+.out .e{color:#ff9b93}.out .m{color:#8ea3bf}
+.flash{font-size:13.5px;color:var(--bad);min-height:1.2em;margin-top:4px}
+.end{margin:26px 0 60px}
+/* done */
+.big{font:800 clamp(26px,6vw,38px)/1.1 "Red Hat Display",sans-serif;margin:6px 0 10px}
+.seal{width:84px;height:84px;border-radius:50%;display:grid;place-content:center;font-size:42px;background:var(--okbg);color:var(--ok)}
+.seal.wait{background:var(--warnbg);color:#8a6500}
+dl.rc{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 12px;margin:16px 0 0;font-size:15.5px}
+dl.rc dt{color:var(--mute)}dl.rc dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.mark{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.mk{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.medal{width:120px;height:120px;border-radius:50%;background:var(--yellow);color:#1b2a44;display:grid;place-content:center;text-align:center;flex:none;transform:rotate(-5deg);box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)}
+.medal b{font:800 38px/1 "Red Hat Display",sans-serif}.medal small{font-weight:700;font-size:14px}
+.mrows{flex:1 1 14em;display:grid;gap:6px}
+.mrow{display:flex;justify-content:space-between;gap:10px;font-size:15.5px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.mrow span{flex:1 1 auto}.mrow b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* dialog */
+.modal{position:fixed;inset:0;background:rgba(5,12,24,.6);display:grid;place-items:center;z-index:50;padding:16px}
+.modal .card{max-width:440px;width:100%;margin:0}
+.modal h3{margin:0 0 8px;font-size:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:420px){.clock{font-size:26px}dl.rc{grid-template-columns:minmax(0,1fr)}dl.rc dt{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){.dot.busy{animation:none}}
+</style>
+</head>
+<body>
+
+<section id="start">
+  <header class="hero"><div class="wrap">
+    <h1>Exam 02</h1>
+    <p>Python, Chapters 05 to 08: lists, tuples and sets, dictionaries, conditionals and logic</p>
+    <div class="by">Fundamentals of Programming using Python, First Year FinTech · Dr. Brahim Zirari · Yahia Farès University of Medea · Version B</div>
+  </div></header>
+  <main class="wrap">
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:22px">Rules: read before you start</h2>
+      <ul class="rules">
+        <li>3 questions (tick <b style="color:inherit">every</b> correct answer, 1 point each) and 2 coding exercises (6 points each). Total 15 points.</li>
+        <li>You have <strong>30 minutes</strong>. When the time is over, the exam is submitted automatically.</li>
+        <li><b>Do not leave this page.</b> Switching app, opening a new tab, locking the screen, reloading or closing the page submits your exam immediately, as it is.</li>
+        <li>If the Wi-Fi drops, keep the page open and keep working. Your answers are saved on this phone and sent as soon as the connection returns.</li>
+        <li>Write your code in the code box. <strong>There is no Run button</strong>: read your code carefully. Pasting is disabled.</li>
+        <li>An exercise earns <strong>6 points only if your whole program prints exactly the right lines</strong>, also when the tutor changes the data. Otherwise it earns 0.</li>
+        <li>Wrong ticks cost points inside a question (never below 0 for that question), so tick only what you are sure of.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <label class="f" for="fName">Full name</label>
+      <input id="fName" type="text" autocomplete="name" placeholder="First and last name">
+      <label class="f" for="fGroup">Group</label>
+      <input id="fGroup" type="text" placeholder="e.g. G01" autocapitalize="characters">
+      <label class="f" for="fId">Student number (if you have one)</label>
+      <input id="fId" type="text" inputmode="numeric" placeholder="Optional">
+      <label class="agree"><input id="fAgree" type="checkbox"><span>I have read the rules. I will stay on this page until the exam is submitted.</span></label>
+      <button class="btn wide" id="startBtn" type="button" disabled>Start the exam</button>
+      <p class="err" id="startErr"></p>
+    </div>
+  </main>
+</section>
+
+<section id="quiz" hidden>
+  <div class="top"><div class="wrap">
+    <span class="clock" id="clock" aria-label="Time left">30:00</span>
+    <span class="tmeta"><b id="who"></b><br><span class="net"><span class="dot ok" id="netDot"></span><span id="netText">Online</span></span> · <span id="prog">0 / 5 answered</span></span>
+    <button class="btn y" id="submitTop" type="button">Submit</button>
+  </div>
+  <div class="banner off" id="offBanner">No connection. Keep working: your answers are saved on this phone and will be sent when the Wi-Fi returns.</div>
+  <div class="banner five" id="fiveBanner">5 minutes left. The exam submits itself at 00:00.</div>
+  </div>
+  <main class="wrap" id="items"></main>
+  <div class="wrap end"><button class="btn wide y" id="submitEnd" type="button">Submit my exam</button></div>
+</section>
+
+<section id="done" hidden>
+  <main class="wrap" style="padding-top:28px">
+    <div class="card">
+      <div class="seal" id="seal">✓</div>
+      <div class="big" id="doneTitle"></div>
+      <p id="doneReason"></p>
+      <p id="doneHint" style="font-weight:700"></p>
+      <dl class="rc">
+        <dt>Name</dt><dd id="rName"></dd>
+        <dt>Group</dt><dd id="rGroup"></dd>
+        <dt>Receipt code</dt><dd id="rCode"></dd>
+        <dt>Submitted at</dt><dd id="rTime"></dd>
+      </dl>
+    <div class="mark" id="markBox" hidden>
+      <h2 style="margin:0 0 12px;font-size:22px">Your mark</h2>
+      <div class="mk"><div class="medal"><b id="mkTotal">–</b><small>out of 15</small></div><div class="mrows" id="mkRows"></div></div>
+      <p class="fmt" id="mkNote"></p>
+      <button class="btn alt" id="mkRefresh" type="button">Refresh my mark</button>
+    </div>
+    </div>
+    <p class="fmt" style="text-align:center">Show the receipt code to your tutor if asked.</p>
+  </main>
+</section>
+
+<div class="modal" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="card"><h3 id="dlgT">Submit your exam?</h3><p id="dlgP"></p>
+  <div class="row"><button class="btn y" id="dlgYes" type="button">Yes, submit</button><button class="btn alt" id="dlgNo" type="button">Keep working</button></div></div>
+</div>
+
+<script>
+{
+// ===== Tutor settings =====
+const CONFIG = {
+  ENDPOINT: "https://script.google.com/macros/s/AKfycbywBA1G3f_15BNreVCNK19WEUUzC8MOleb_Jd483AVvbO-N08wr1Kcpud7k3o9TsbBV1Q/exec",   // your Google Apps Script web-app URL (ends with /exec)
+  QUIZ_ID: "PY-CH05-08-B",
+  MINUTES: 30,
+  PYODIDE: "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/",
+  RESET: "tutor-7q4k",          // open the page with ?reset=<this> to start a new attempt on this phone
+  RUN_TIMEOUT_MS: 5000,
+};
+// ===== Questions (no answers in this page: the Google Sheet marks them) =====
+const ITEMS = [{"id":"Q1","type":"mcq","points":1,"chapter":"05 & 06","title":"Lists and tuples","prompt":"Tick every statement that is TRUE.","code":["nums = [4, 1, 3]","point = (2, 5)"],"options":[{"id":"A","text":"After `nums.append(2)`, `len(nums)` gives 4"},{"id":"B","text":"`nums[-1]` gives 4"},{"id":"C","text":"`x, y = point` puts 5 in y"},{"id":"D","text":"`point.append(7)` adds 7 to the tuple"},{"id":"E","text":"`sorted(nums)` gives `[1, 3, 4]`"}]},{"id":"Q2","type":"mcq","points":1,"chapter":"06","title":"Sets","prompt":"Tick every expression that gives True.","code":["a = {\"DZ1\", \"DZ2\", \"DZ3\"}","b = {\"DZ2\", \"DZ4\"}"],"options":[{"id":"A","text":"`a & b == {\"DZ2\"}`"},{"id":"B","text":"`len(a | b) == 5`"},{"id":"C","text":"`\"DZ4\" in a - b`"},{"id":"D","text":"`b - a == {\"DZ4\"}`"},{"id":"E","text":"`len({\"DZ1\", \"DZ1\", \"DZ2\"}) == 2`"}]},{"id":"Q3","type":"mcq","points":1,"chapter":"07 & 08","title":"Dictionaries and conditions","prompt":"Tick every line that prints True.","code":["stock = {\"pens\": 12, \"books\": 0, \"bags\": 5}"],"options":[{"id":"A","text":"`print(\"books\" in stock)`"},{"id":"B","text":"`print(not stock[\"books\"])`"},{"id":"C","text":"`print(stock.get(\"maps\", 0) > 0)`"},{"id":"D","text":"`print(len(stock) == 3)`"},{"id":"E","text":"`print(stock[\"pens\"] > 10 and stock[\"bags\"] > 10)`"},{"id":"F","text":"`print(12 in stock)`"}]},{"id":"E1","type":"code","points":6,"chapter":"06 & 08","title":"Course enrolment (sets and if)","intro":"A school records the students enrolled in two courses. A name can appear twice by mistake. Write the program under the data. Do not change the data lines: your program must still be right if the tutor changes them.","starter":["python = [\"Amina\", \"Karim\", \"Sara\", \"Karim\", \"Lina\"]","excel = [\"Sara\", \"Yacine\", \"Amina\", \"Sara\"]","student = \"Lina\"","","# Write your code below",""],"tasks":["Print the number of different students enrolled in python.","Print the sorted list of students enrolled in both courses.","With if / else, print `\u003cstudent>: both courses` if student is enrolled in both courses, otherwise print `\u003cstudent>: not both`."],"format":"Print the list with print(sorted(...)), for example ['Amina', 'Lina']. One print per task, in this order.","tests":[{"name":"given data"},{"name":"student = Sara","replace":["^student\\s*=.*$","student = \"Sara\""]},{"name":"new python","replace":["^python\\s*=.*$","python = [\"Lina\", \"Lina\", \"Yacine\"]"]},{"name":"new excel","replace":["^excel\\s*=.*$","excel = [\"Lina\"]"]}],"taskPoints":[2,2,2]},{"id":"E2","type":"code","points":6,"chapter":"07 & 08","title":"Shop prices (dictionaries and if)","intro":"A shop keeps its prices (in DZD) in a dictionary. Write the program under the data. Do not change the data lines: your program must still be right if the tutor changes them.","starter":["prices = {\"pen\": 50, \"book\": 900, \"bag\": 2500, \"ruler\": 120}","item = \"book\"","budget = 1000","","# Write your code below",""],"tasks":["Print the highest price in the shop.","Print the price of the product named in item.","With if / else, print `\u003citem>: affordable` if its price is less than or equal to budget, otherwise print `\u003citem>: too expensive`."],"format":"One print per task, in this order. Use the exact wording given in task 3.","tests":[{"name":"given data"},{"name":"item = bag","replace":["^item\\s*=.*$","item = \"bag\""]},{"name":"budget = 900","replace":["^budget\\s*=.*$","budget = 900"]},{"name":"new prices","replace":["^prices\\s*=.*$","prices = {\"book\": 1500, \"map\": 300}"]}],"taskPoints":[2,2,2]}];
+
+const KEY = "pyquiz-" + CONFIG.QUIZ_ID;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, (m, c) => `<code>${c}</code>`);
+const byId = Object.fromEntries(ITEMS.map(q => [q.id, q]));
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const newId = () => { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 8; i++) s += c[rnd(c.length)]; return s; };
+const iso = t => new Date(t).toISOString();
+const fmtTime = t => new Date(t).toLocaleString();
+
+let A = null;          // the attempt
+let sending = false, retryT = null, tickT = null, wake = null;
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+const save = () => { try { localStorage.setItem("pyquiz-" + (A.quiz || CONFIG.QUIZ_ID), JSON.stringify(A)); } catch (e) {} };
+// an exam already submitted on this phone with another version of the page (the tutor swapped index.html)
+const otherAttempt = () => { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("pyquiz-") && k !== KEY) { const o = JSON.parse(localStorage.getItem(k)); if (o && o.status === "submitted") return o; } } } catch (e) {} return null; };
+
+// tutor reset: ?reset=CODE
+try { const u = new URL(location.href); if (CONFIG.RESET && u.searchParams.get("reset") === CONFIG.RESET) { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("pyquiz-")) ks.push(k); } ks.forEach(k => { let o = null; try { o = JSON.parse(localStorage.getItem(k)); } catch (e) {} if (!o || !o.pending || !o.pending.length) localStorage.removeItem(k); }); history.replaceState(null, "", location.pathname); } } catch (e) {}
+
+// ===== Code checker (Pyodide, loaded quietly as a normal script: no Web Worker needed) =====
+// An endless loop is stopped by a Python trace function after CONFIG.RUN_TIMEOUT_MS.
+const PY_SETUP = [
+  "import sys, time, builtins",
+  "def _no_input(*a, **k):",
+  "    raise RuntimeError('input() is not used in this exam: work with the data given in the code')",
+  "builtins.input = _no_input",
+  "def _quiz_run(code, limit):",
+  "    deadline = time.time() + limit",
+  "    def tr(frame, event, arg):",
+  "        if time.time() > deadline:",
+  "            raise TimeoutError('the code ran for more than %d seconds' % limit)",
+  "        return tr",
+  "    ns = {'__name__': '__main__'}",
+  "    sys.settrace(tr)",
+  "    try:",
+  "        exec(compile(code, '<exec>', 'exec'), ns)",
+  "    finally:",
+  "        sys.settrace(None)",
+].join("\n");
+const Py = {
+  py: null, fn: null, state: "idle", waiters: [],
+  done(ok) {
+    if (this.state === "ready" || this.state === "failed") return;
+    this.state = ok ? "ready" : "failed"; this.waiters.splice(0).forEach(f => f(ok));
+    if (!ok && A && A.status === "submitted") autocheck();
+  },
+  boot() {
+    if (this.state !== "idle") return;
+    this.state = "loading";
+    setTimeout(() => this.done(false), 180000);   // give up after 3 minutes; the tutor then marks the code by hand
+    (async () => {
+      try {   // quick checks first: Pyodide itself would wait forever if WebAssembly is blocked
+        if (typeof WebAssembly !== "object") throw new Error("no WebAssembly");
+        new WebAssembly.Module(Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0));
+        const h = await fetch(CONFIG.PYODIDE + "pyodide.asm.wasm", { method: "HEAD" });
+        if (!h.ok) throw new Error("checker files unreachable");
+      } catch (e) { this.done(false); return; }
+      const s = document.createElement("script");
+      s.src = CONFIG.PYODIDE + "pyodide.js"; s.async = true;
+      s.onload = async () => {
+        try {
+          this.py = await loadPyodide({ indexURL: CONFIG.PYODIDE });
+          this.py.runPython(PY_SETUP, { filename: "<setup>" });
+          this.fn = this.py.globals.get("_quiz_run");
+          this.done(true);
+        } catch (e) { this.done(false); }
+      };
+      s.onerror = () => this.done(false);
+      document.head.appendChild(s);
+    })().catch(() => this.done(false));
+  },
+  whenReady(ms) {
+    if (this.state === "ready") return Promise.resolve(true);
+    if (this.state === "failed") return Promise.resolve(false);
+    return new Promise(r => { this.waiters.push(r); if (ms) setTimeout(() => r(this.state === "ready"), ms); });
+  },
+  run(code) {
+    if (this.state !== "ready") return { out: "", error: "The code checker is not available." };
+    const out = []; let error = null;
+    try {
+      this.py.setStdout({ batched: s => out.push(s) }); this.py.setStderr({ batched: s => out.push(s) });
+      this.fn(code, CONFIG.RUN_TIMEOUT_MS / 1000);
+    } catch (e) { error = String(e && e.message || e); }
+    return { out: out.join("\n"), error };
+  },
+};
+function cleanErr(msg) {
+  const lines = String(msg).trim().split("\n"); let ln = null;
+  lines.forEach(l => { const m = l.match(/File "<exec>", line (\d+)/); if (m) ln = m[1]; });
+  const last = lines.filter(l => l.trim()).pop() || msg;
+  return (ln ? "Line " + ln + ": " : "") + last.trim();
+}
+function setPy() {}   // the code checker loads silently; students never run code themselves
+
+// ===== Start screen =====
+function checkStart() {
+  const ok = $("fName").value.trim().length >= 3 && $("fGroup").value.trim() && $("fAgree").checked;
+  $("startBtn").disabled = !ok;
+}
+["fName", "fGroup", "fAgree"].forEach(id => $(id).addEventListener("input", checkStart));
+$("fAgree").addEventListener("change", checkStart);
+$("startBtn").onclick = () => {
+  const order = shuffle(ITEMS.map(q => q.id));
+  const opt = {}; ITEMS.filter(q => q.type === "mcq").forEach(q => opt[q.id] = shuffle(q.options.map(o => o.id)));
+  A = { id: newId(), quiz: CONFIG.QUIZ_ID, name: $("fName").value.trim(), group: $("fGroup").value.trim().toUpperCase(), sid: $("fId").value.trim(),
+    startedAt: Date.now(), order, opt, ans: {}, code: {}, out: {}, status: "active", pastes: 0, offlineMs: 0, offlineSince: navigator.onLine ? null : Date.now(), pending: [] };
+  ITEMS.forEach(q => { if (q.type === "mcq") A.ans[q.id] = []; else { A.code[q.id] = q.starter.join("\n"); A.out[q.id] = ""; } });
+  save(); lockScreen(); showQuiz();
+};
+
+// ===== Quiz =====
+function showQuiz() {
+  $("start").hidden = true; $("done").hidden = true; $("quiz").hidden = false;
+  $("who").textContent = A.name + " · " + A.group;
+  $("items").innerHTML = A.order.map((id, n) => itemHTML(byId[id], n + 1)).join("");
+  A.order.forEach(id => { if (byId[id].type === "code") wireEditor(id); });
+  $("items").addEventListener("change", e => {
+    const el = e.target; if (el.type !== "checkbox" || !A || A.status !== "active") return;
+    const qid = el.name, set = new Set(A.ans[qid]); el.checked ? set.add(el.value) : set.delete(el.value);
+    A.ans[qid] = [...set].sort(); save(); progress();
+  });
+  progress(); net(); tick(); clearInterval(tickT); tickT = setInterval(tick, 1000);
+}
+function itemHTML(q, n) {
+  if (q.type === "mcq") {
+    return `<article class="item" id="it-${q.id}"><div class="ih"><span class="badge">Question ${n}</span><span class="pts">${q.points} points · chapters ${esc(q.chapter)}</span></div>
+      <h2>${esc(q.title)}</h2>${q.code ? `<pre><code>${esc(q.code.join("\n"))}</code></pre>` : ""}<p>${md(q.prompt)}</p>
+      <div class="tick">Tick ALL the correct answers. There can be more than one.</div>
+      ${A.opt[q.id].map((oid, j) => { const o = q.options.find(x => x.id === oid);
+        return `<label class="opt"><input type="checkbox" name="${q.id}" value="${oid}" ${A.ans[q.id].includes(oid) ? "checked" : ""}><span class="l">${"ABCDEF"[j]}.</span><span>${md(o.text)}</span></label>`; }).join("")}
+    </article>`;
+  }
+  const keys = [["⇥", "tab", "w"], ["⇤", "untab", "w"], [":"], ["("], [")"], ["["], ["]"], ["{"], ["}"], ['"'], ["'"], ["="], ["<"], [">"], [","], ["_"], ["+"], ["-"], ["&"], ["|"], ["#"]];
+  return `<article class="item" id="it-${q.id}"><div class="ih"><span class="badge ex">Exercise ${n}</span><span class="pts">${q.points} points · chapters ${esc(q.chapter)}</span></div>
+    <h2>${esc(q.title)}</h2><p>${md(q.intro)}</p><ol class="tasks">${q.tasks.map(t => `<li>${md(t)}</li>`).join("")}</ol><p class="fmt">${md(q.format)}</p>
+    <div class="keys" aria-label="Code keys">${keys.map(([k, a, c]) => `<button type="button" class="${c || ""}" data-k="${esc(a || k)}" data-ed="${q.id}" aria-label="Insert ${esc(a || k)}">${esc(k)}</button>`).join("")}</div>
+    <div class="ed"><div class="gut" id="gut-${q.id}" aria-hidden="true">1</div><textarea id="ed-${q.id}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Your code for exercise ${n}"></textarea></div>
+    <div class="flash" id="fl-${q.id}"></div>
+    <div class="runrow"><button class="btn alt" type="button" data-reset="${q.id}">Reset code</button><span class="note">There is no Run button. Your code is checked after you submit: 6 points if the whole program is right, otherwise 0.</span></div>
+  </article>`;
+}
+function wireEditor(id) {
+  const ta = $("ed-" + id), gut = $("gut-" + id); let sel = [0, 0];
+  ta.value = A.code[id];
+  const fit = () => { ta.style.height = "auto"; ta.style.height = Math.max(260, ta.scrollHeight + 2) + "px"; gut.textContent = ta.value.split("\n").map((_, i) => i + 1).join("\n"); };
+  const keep = () => { sel = [ta.selectionStart, ta.selectionEnd]; };
+  const store = () => { if (!A || A.status !== "active") return; A.code[id] = ta.value; save(); progress(); fit(); };
+  const insert = (txt, a, b) => { a = a ?? ta.selectionStart; b = b ?? ta.selectionEnd; ta.setRangeText(txt, a, b, "end"); keep(); store(); };
+  const lineStart = () => ta.value.lastIndexOf("\n", ta.selectionStart - 1) + 1;
+  ["keyup", "click", "select", "input", "focus"].forEach(ev => ta.addEventListener(ev, keep));
+  ta.addEventListener("input", store);
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Tab") { e.preventDefault(); if (e.shiftKey) untab(); else insert("    "); }
+  });
+  ta.addEventListener("beforeinput", e => {
+    if (e.inputType === "insertLineBreak" || e.inputType === "insertParagraph") {
+      e.preventDefault();
+      const ls = lineStart(), line = ta.value.slice(ls, ta.selectionStart);
+      let ind = (line.match(/^ */) || [""])[0]; if (/:\s*$/.test(line)) ind += "    ";
+      insert("\n" + ind);
+    } else if (e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop") { e.preventDefault(); blocked(); }
+  });
+  const blocked = () => { A.pastes++; save(); $("fl-" + id).textContent = "Pasting is disabled in this exam. Type your code."; setTimeout(() => $("fl-" + id).textContent = "", 3500); };
+  ta.addEventListener("paste", e => { e.preventDefault(); blocked(); });
+  ta.addEventListener("drop", e => { e.preventDefault(); blocked(); });
+  function untab() { const ls = lineStart(); const n = (ta.value.slice(ls, ls + 4).match(/^ */) || [""])[0].length; if (n) { const s = ta.selectionStart; ta.setRangeText("", ls, ls + n, "preserve"); ta.setSelectionRange(Math.max(ls, s - n), Math.max(ls, s - n)); keep(); store(); } }
+  document.querySelectorAll(`.keys button[data-ed="${id}"]`).forEach(b => {
+    b.addEventListener("mousedown", e => e.preventDefault());
+    b.addEventListener("click", () => {
+      if (!A || A.status !== "active") return;
+      ta.focus({ preventScroll: true }); ta.setSelectionRange(sel[0], sel[1]);
+      const k = b.dataset.k; if (k === "tab") insert("    "); else if (k === "untab") untab(); else insert(k);
+    });
+  });
+  fit();
+}
+$("items").addEventListener("click", async e => {
+  const rs = e.target.closest("[data-reset]");
+  if (rs && A && A.status === "active") { $("dlgT").textContent = "Reset this code?"; $("dlgP").textContent = "Your code for this exercise will be replaced by the starting data lines."; ask(() => { A.code[rs.dataset.reset] = byId[rs.dataset.reset].starter.join("\n"); save(); const ta = $("ed-" + rs.dataset.reset); ta.value = A.code[rs.dataset.reset]; ta.dispatchEvent(new Event("input")); progress(); }); }
+});
+const answered = () => ITEMS.filter(q => q.type === "mcq" ? A.ans[q.id].length : A.code[q.id].trim() !== q.starter.join("\n").trim()).length;
+function progress() { if (A) $("prog").textContent = answered() + " / " + ITEMS.length + " answered"; }
+function tick() {
+  if (!A || A.status !== "active") return;
+  const left = Math.max(0, A.startedAt + CONFIG.MINUTES * 60000 - Date.now());
+  const m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
+  $("clock").textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  $("clock").classList.toggle("low", left < 5 * 60000);
+  $("fiveBanner").classList.toggle("on", left < 5 * 60000 && left > 4 * 60000);
+  if (left <= 0) finish("time");
+}
+function net() {
+  const on = navigator.onLine;
+  if (A && A.status === "active") {
+    if (!on && !A.offlineSince) A.offlineSince = Date.now();
+    if (on && A.offlineSince) { A.offlineMs += Date.now() - A.offlineSince; A.offlineSince = null; }
+    save();
+  }
+  $("netDot").className = "dot " + (on ? "ok" : "bad"); $("netText").textContent = on ? "Online" : "Offline";
+  $("offBanner").classList.toggle("on", !on);
+  if (on) trySend(); else showDoneState();
+}
+addEventListener("online", net); addEventListener("offline", net);
+
+// ===== Submitting =====
+let onYes = null;
+function ask(fn) { onYes = fn; $("dlg").hidden = false; $("dlgYes").focus(); }
+$("dlgYes").onclick = () => { $("dlg").hidden = true; const f = onYes; onYes = null; f && f(); };
+$("dlgNo").onclick = () => { $("dlg").hidden = true; onYes = null; };
+const askSubmit = () => {
+  const n = answered(), t = ITEMS.length;
+  $("dlgT").textContent = "Submit your exam?";
+  $("dlgP").textContent = (n < t ? `You have answered ${n} of ${t}. ` : "You have answered everything. ") + "After submitting you cannot change your answers.";
+  ask(() => finish("student"));
+};
+$("submitTop").onclick = askSubmit; $("submitEnd").onclick = askSubmit;
+
+const REASONS = { student: "Submitted by you.", time: "Submitted automatically: the 30 minutes were over.", left: "Submitted automatically: you left the exam page (another app or tab, the screen locked, or the page was reloaded or closed).", reload: "Submitted automatically: the page was reloaded or closed during the exam." };
+function finish(reason) {
+  if (!A || A.status !== "active") return;
+  clearInterval(tickT);
+  if (A.offlineSince) { A.offlineMs += Date.now() - A.offlineSince; A.offlineSince = null; }
+  A.status = "submitted"; A.reason = reason; A.submittedAt = Date.now();
+  const payload = { kind: "submit", quiz: A.quiz, attemptId: A.id, name: A.name, group: A.group, studentId: A.sid,
+    startedAt: iso(A.startedAt), submittedAt: iso(A.submittedAt), durationSec: Math.round((A.submittedAt - A.startedAt) / 1000), reason,
+    order: A.order.join(","), answers: Object.fromEntries(ITEMS.filter(q => q.type === "mcq").map(q => [q.id, A.ans[q.id].join(",")])),
+    code: Object.fromEntries(ITEMS.filter(q => q.type === "code").map(q => [q.id, A.code[q.id]])),
+    pastes: A.pastes, offlineSec: Math.round(A.offlineMs / 1000), device: navigator.userAgent.slice(0, 160) };
+  A.pending.push(payload); save();
+  if (document.visibilityState === "hidden" && navigator.onLine && /^https?:\/\//.test(CONFIG.ENDPOINT) && navigator.sendBeacon) {
+    try { navigator.sendBeacon(CONFIG.ENDPOINT, new Blob([JSON.stringify(payload)], { type: "text/plain" })); } catch (e) {}
+  }
+  showDone(); trySend(); autocheck();
+}
+async function autocheck() {
+  if (!A || A.checked || A.quiz !== CONFIG.QUIZ_ID) return;   // never check code against another version's tests
+  const ok = await Py.whenReady(); if (A.checked) return;
+  if (!ok) {
+    A.checked = true; A.unchecked = true;
+    A.pending.push({ kind: "autocheck", quiz: A.quiz, attemptId: A.id, unavailable: true }); save(); trySend(); showDoneState(); return;
+  }
+  const runs = {};
+  for (const q of ITEMS.filter(q => q.type === "code")) {
+    runs[q.id] = {};
+    for (const t of q.tests) {
+      let code = A.code[q.id];
+      if (t.replace) { const re = new RegExp(t.replace[0], "m"); if (!re.test(code)) { runs[q.id][t.name] = "NOT RUN: data line was changed"; continue; } code = code.replace(re, t.replace[1]); }
+      const r = Py.run(code);
+      await new Promise(res => setTimeout(res, 0));   // let the page breathe between runs
+      runs[q.id][t.name] =(r.out || "") + (r.error ? (r.out ? "\n" : "") + "ERROR " + cleanErr(r.error) : "");
+    }
+  }
+  A.checked = true; A.pending.push({ kind: "autocheck", quiz: A.quiz, attemptId: A.id, runs }); save(); trySend();
+}
+async function trySend() {
+  if (!A || sending || !A.pending || !A.pending.length) { showDoneState(); return; }
+  if (!navigator.onLine || !/^https?:\/\//.test(CONFIG.ENDPOINT)) { showDoneState(); return; }
+  sending = true; showDoneState();
+  try {
+    while (A.pending.length) {
+      const res = await fetch(CONFIG.ENDPOINT, { method: "POST", body: JSON.stringify(A.pending[0]) });
+      const j = await res.json(); if (!j || !j.ok) throw new Error("not accepted");
+      if (j.mark) A.mark = j.mark;
+      A.pending.shift(); A.sentAt = Date.now(); save();
+    }
+  } catch (e) { clearTimeout(retryT); retryT = setTimeout(trySend, 10000); }
+  sending = false; showDoneState();
+}
+async function fetchMark() {
+  if (!A || A.status !== "submitted" || A.pending.some(p => p.kind === "submit") || !navigator.onLine || !/^https?:\/\//.test(CONFIG.ENDPOINT)) return;
+  const b = $("mkRefresh"); b.disabled = true; b.textContent = "Checking…";
+  try {
+    const res = await fetch(CONFIG.ENDPOINT + (CONFIG.ENDPOINT.includes("?") ? "&" : "?") + "receipt=" + encodeURIComponent(A.id));
+    const j = await res.json(); if (j && j.ok && j.found && j.mark) { A.mark = j.mark; save(); }
+  } catch (e) {}
+  b.disabled = false; b.textContent = "Refresh my mark"; renderMark();
+}
+const fmtPts = x => (x === null || x === undefined) ? null : String(Math.round(x * 100) / 100);
+function renderMark() {
+  const box = $("markBox"), mk = A && A.mark;
+  if (!mk || A.pending.some(p => p.kind === "submit")) { box.hidden = true; return; }
+  box.hidden = false;
+  const checking = !A.unchecked && Py.state !== "failed" && (!A.checked || A.pending.some(p => p.kind === "autocheck"));
+  const row = (label, v, max, tutor) => `<div class="mrow"><span>${esc(label)}${tutor ? " (checked by your tutor)" : ""}</span><b>${v === null ? (checking ? "checking…" : "your tutor will mark it") : fmtPts(v) + " / " + max}</b></div>`;
+  $("mkTotal").textContent = mk.total === null || mk.total === undefined ? "…" : fmtPts(mk.total);
+  $("mkRows").innerHTML = row("Questions (3 × 1 point)", mk.mcq, 3) +
+    ITEMS.filter(q => q.type === "code").map((q, i) => row(A.quiz === CONFIG.QUIZ_ID ? q.title : "Exercise " + (i + 1), mk[q.id], q.points, mk.tutor && mk.tutor[q.id])).join("");
+  $("mkNote").textContent = mk.total === null || mk.total === undefined
+    ? (A.unchecked ? "Your code could not be checked on this phone, but it was received. Your tutor will mark the exercises: come back to this link later and press Refresh my mark." : checking ? "Your code is being checked. Keep this page open for a few seconds." : "Your exercises will be marked by your tutor. Come back to this link later and press Refresh my mark.")
+    : "Each exercise was checked by running your code on the given data and on several hidden data sets: 6 points if every printed line was right on all of them, otherwise 0. Your tutor may still adjust a mark; press Refresh my mark later to see the final mark.";
+}
+$("mkRefresh").onclick = fetchMark;
+function showDone() {
+  $("start").hidden = true; $("quiz").hidden = true; $("done").hidden = false; $("dlg").hidden = true;
+  $("rName").textContent = A.name; $("rGroup").textContent = A.group; $("rCode").textContent = A.id; $("rTime").textContent = fmtTime(A.submittedAt);
+  $("doneReason").textContent = REASONS[A.reason] || ""; showDoneState(); window.scrollTo(0, 0);
+  if (!A.pending.length) fetchMark();
+}
+function showDoneState() {
+  if (!A || A.status !== "submitted" || $("done").hidden) return;
+  const subPending = A.pending.some(p => p.kind === "submit");
+  const seal = $("seal");
+  renderMark();
+  if (!subPending) { seal.textContent = "✓"; seal.className = "seal"; $("doneTitle").textContent = "Your exam has been sent"; $("doneHint").textContent = A.pending.length ? "Finishing… you may close this page in a few seconds." : "You can close this page now."; return; }
+  seal.textContent = "…"; seal.className = "seal wait";
+  if (!/^https?:\/\//.test(CONFIG.ENDPOINT)) { $("doneTitle").textContent = "Saved on this phone"; $("doneHint").textContent = "The exam is not connected to the results sheet yet. Tell your tutor."; return; }
+  $("doneTitle").textContent = navigator.onLine ? "Sending your exam…" : "Saved: waiting for the connection";
+  $("doneHint").textContent = "Keep this page open until you see “Your exam has been sent”. If you close it, open the exam link again on this phone when you are online and it will send.";
+}
+
+// ===== Leaving the page =====
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { if (A && A.status === "active") finish("left"); }
+  else { if (A && A.status === "submitted") { showDone(); trySend(); } }
+});
+addEventListener("pagehide", () => { if (A && A.status === "active") finish("left"); });
+async function lockScreen() { try { if (navigator.wakeLock) wake = await navigator.wakeLock.request("screen"); } catch (e) {} }
+
+// ===== Boot =====
+addEventListener("unhandledrejection", e => { if (Py.state !== "ready") e.preventDefault(); });
+A = load();
+if (A && A.quiz !== CONFIG.QUIZ_ID) A = null;
+if (!A) A = otherAttempt();   // this phone already submitted Exam 02 with the other version: show that receipt and mark
+try { Py.boot(); } catch (e) {}
+if (A && A.status === "active") { finish(Date.now() > A.startedAt + CONFIG.MINUTES * 60000 ? "time" : "reload"); }
+else if (A && A.status === "submitted") { showDone(); trySend(); if (!A.checked) autocheck(); }
+}
+</script>
+</body>
+</html>
